@@ -23,7 +23,7 @@ export default function Login() {
   return (
     <main className="screen" style={{ justifyContent: 'center', maxWidth: 480, margin: '0 auto', width: '100%', height: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
-        <span style={{ fontSize: 13, color: 'var(--sub)' }}>셀프 컨트롤</span>
+        <span style={{ fontSize: 13, color: 'var(--sub)' }}>jngys.log</span>
         <h1 style={{ margin: 0, fontSize: 26, letterSpacing: -0.5 }}>로그인</h1>
       </div>
       <form
