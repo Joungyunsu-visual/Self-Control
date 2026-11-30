@@ -1,30 +1,23 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 
+// 혼자 쓰는 앱: Supabase 대시보드에서 만든 계정으로 이메일 + 비밀번호 로그인.
+// (아이폰 홈 화면 앱은 사파리와 저장 공간이 달라 매직링크가 맞지 않는다.)
 export default function Login() {
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [sent, setSent] = useState(false)
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
-  const send = async () => {
-    setBusy(true)
-    setMsg('')
-    const redirect = window.location.origin + window.location.pathname
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirect } })
-    setBusy(false)
-    if (error) setMsg('메일을 보내지 못했어요. 잠시 후 다시 시도해주세요.')
-    else setSent(true)
-  }
+  const canSubmit = email.trim() !== '' && password !== '' && !busy
 
-  // 아이폰 홈 화면 앱은 사파리와 저장 공간이 달라서 링크 대신 코드 입력으로 로그인한다.
-  const verify = async () => {
+  const login = async () => {
+    if (!canSubmit) return
     setBusy(true)
     setMsg('')
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     setBusy(false)
-    if (error) setMsg('코드가 맞지 않거나 만료됐어요.')
+    if (error) setMsg('이메일 또는 비밀번호가 맞지 않아요.')
   }
 
   return (
@@ -33,38 +26,23 @@ export default function Login() {
         <span style={{ fontSize: 13, color: 'var(--sub)' }}>셀프 컨트롤</span>
         <h1 style={{ margin: 0, fontSize: 26, letterSpacing: -0.5 }}>로그인</h1>
       </div>
-      <div className="card" style={{ gap: 12 }}>
-        {!sent ? (
-          <>
-            <input
-              className="input" type="email" inputMode="email" autoComplete="email" placeholder="이메일"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && email) send() }}
-            />
-            <button className="btn" disabled={!email || busy} onClick={send}>
-              {busy ? '보내는 중' : '로그인 메일 받기'}
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="empty" style={{ margin: 0 }}>
-              {email}로 메일을 보냈어요. 메일의 링크를 누르거나, 홈 화면 앱에서는 메일에 적힌 코드를 입력하세요.
-            </p>
-            <input
-              className="input num" inputMode="numeric" autoComplete="one-time-code" placeholder="6자리 코드" maxLength={8}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              onKeyDown={(e) => { if (e.key === 'Enter' && code.length >= 6) verify() }}
-            />
-            <button className="btn" disabled={code.length < 6 || busy} onClick={verify}>
-              {busy ? '확인 중' : '코드로 로그인'}
-            </button>
-            <button className="btn ghost" onClick={() => { setSent(false); setCode('') }}>이메일 다시 입력</button>
-          </>
-        )}
+      <form
+        className="card" style={{ gap: 12 }}
+        onSubmit={(e) => { e.preventDefault(); login() }}
+      >
+        <input
+          className="input" type="email" inputMode="email" autoComplete="username" placeholder="이메일"
+          value={email} onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          className="input" type="password" autoComplete="current-password" placeholder="비밀번호"
+          value={password} onChange={(e) => setPassword(e.target.value)}
+        />
+        <button className="btn" type="submit" disabled={!canSubmit}>
+          {busy ? '로그인 중' : '로그인'}
+        </button>
         {msg && <span style={{ fontSize: 13, color: 'var(--warn)' }}>{msg}</span>}
-      </div>
+      </form>
     </main>
   )
 }
