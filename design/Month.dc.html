@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>캘린더 · 월</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1012}
+a{color:#C6F36B}a:hover{color:#E2FFA8}
+.num{font-family:'Space Grotesk',sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0F1012; color: #F2F2F0; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column">
+  <div style="flex-grow: 1; overflow-y: auto; padding: 20px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span class="num" style="font-size: 13px; color: #9A9EA6">2026</span>
+        <span style="font-size: 26px; font-weight: 700; letter-spacing: -0.5px">12월</span>
+      </div>
+      <div style="display: flex; background: #1A1C1F; border-radius: 12px; padding: 3px">
+        <a href="Week.dc.html" style="min-width: 48px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 13px; color: #9A9EA6; text-decoration: none">주</a>
+        <a href="Month.dc.html" style="min-width: 48px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-size: 13px; font-weight: 700; color: #0F1012; background: #C6F36B; text-decoration: none">월</a>
+      </div>
+    </div>
+
+    <div style="background: #1A1C1F; border-radius: 16px; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; color: #9A9EA6; padding-bottom: 4px">
+        <span style="color: #FF8A7A">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+          <button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="all: unset; cursor: pointer; box-sizing: border-box; height: 58px; padding: 4px 2px; border-radius: 10px; background: {{c.bg}}; display: flex; flex-direction: column; align-items: center; gap: 3px">
+            <span class="num" style="width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: {{c.fg}}; background: {{c.todayBg}}">{{c.day}}</span>
+            <sc-for list="{{c.chips}}" as="e" hint-placeholder-count="1">
+              <span style="max-width: 100%; box-sizing: border-box; padding: 0 3px; border-radius: 4px; font-size: 9px; line-height: 13px; white-space: nowrap; overflow: hidden; background: {{e.bg}}; color: {{e.fg}}">{{e.t}}</span>
+            </sc-for>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background: #1A1C1F; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 15px; font-weight: 700">{{selTitle}}</span>
+        <span class="num" style="font-size: 12px; color: #9A9EA6">{{selDone}} / {{selTotal}}</span>
+      </div>
+      <sc-for list="{{selEvents}}" as="e" hint-placeholder-count="1">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+          <span style="width: 4px; height: 18px; border-radius: 2px; background: {{e.bg}}"></span>
+          <span style="flex-grow: 1">{{e.full}}</span>
+        </div>
+      </sc-for>
+      <sc-for list="{{selTodos}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; color: {{t.textColor}}">
+          <span style="width: 20px; height: 20px; border-radius: 6px; box-sizing: border-box; border: 1.5px solid {{t.boxBorder}}; background: {{t.boxBg}}; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{t.done}}" hint-placeholder-val="{{ false }}">
+              <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#0F1012" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </sc-if>
+          </span>
+          <span>{{t.label}}</span>
+        </button>
+      </sc-for>
+      <div style="display: flex; gap: 8px; margin-top: 2px">
+        <label for="todo-in" style="position: absolute; width: 1px; height: 1px; overflow: hidden">할 일 추가</label>
+        <input id="todo-in" value="{{draft}}" onChange="{{onDraft}}" placeholder="할 일 추가" style="flex-grow: 1; min-width: 0; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #2A2D31; background: #131416; color: #F2F2F0; padding: 0 14px; font-size: 14px; font-family: inherit">
+        <button onClick="{{addTodo}}" aria-label="추가" style="all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 12px; background: #C6F36B; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F1012" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <nav style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #2A2D31; background: #131416; padding: 6px 4px 18px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; text-decoration: none; color: #9A9EA6; font-size: 11px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>오늘</a>
+    <a href="Sleep.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; text-decoration: none; color: #9A9EA6; font-size: 11px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>수면</a>
+    <a href="Month.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; text-decoration: none; color: #C6F36B; font-size: 11px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>캘린더</a>
+    <a href="Money.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; text-decoration: none; color: #9A9EA6; font-size: 11px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>지출</a>
+    <a href="Stats.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; text-decoration: none; color: #9A9EA6; font-size: 11px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>기록</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      sel: 1, draft: '',
+      todos: {
+        1: [{ label: '작업 블록 4시간', done: false }, { label: '16시 미팅 자료 정리', done: true }, { label: '밋업 발표 슬라이드 초안', done: false }],
+        6: [{ label: '발표 리허설', done: false }]
+      }
+    };
+  }
+  renderVals() {
+    const C = {
+      evt: { bg: '#FFB45C', fg: '#0F1012' },
+      pay: { bg: '#3A3550', fg: '#D9D2FF' },
+      off: { bg: '#5A2E2A', fg: '#FFC7BF' }
+    };
+    const ev = {
+      1: [['pay', '월세·관리비']], 6: [['evt', '터디 밋업']], 10: [['pay', '카드·4대보험']],
+      20: [['pay', '세무비·이자']], 25: [['off', '성탄절']], 30: [['pay', '작업실·적금']]
+    };
+    const { sel, todos } = this.state;
+    const cells = [];
+    for (let i = 0; i < 2; i++) cells.push({ day: '', chips: [], bg: 'transparent', fg: '#9A9EA6', todayBg: 'transparent', aria: '빈칸', pick: () => {} });
+    for (let d = 1; d <= 31; d++) {
+      const dow = (d + 1) % 7; // 12/1 = 화
+      const chips = (ev[d] || []).map(([k, t]) => ({ t, ...C[k] }));
+      const n = (todos[d] || []).filter((x) => !x.done).length;
+      if (n) chips.push({ t: '할 일 ' + n, bg: '#2A2D31', fg: '#C6F36B' });
+      cells.push({
+        day: String(d), chips: chips.slice(0, 2), aria: '12월 ' + d + '일',
+        bg: d === sel ? '#2A2D31' : 'transparent',
+        fg: d === 1 ? '#0F1012' : (dow === 0 || d === 25 ? '#FF8A7A' : '#F2F2F0'),
+        todayBg: d === 1 ? '#C6F36B' : 'transparent',
+        pick: () => this.setState({ sel: d })
+      });
+    }
+    while (cells.length % 7) cells.push({ day: '', chips: [], bg: 'transparent', fg: '#9A9EA6', todayBg: 'transparent', aria: '빈칸', pick: () => {} });
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const list = todos[sel] || [];
+    const selTodos = list.map((t, i) => ({
+      ...t, pressed: t.done ? 'true' : 'false',
+      boxBg: t.done ? '#C6F36B' : 'transparent', boxBorder: t.done ? '#C6F36B' : '#5A5F66',
+      textColor: t.done ? '#9A9EA6' : '#F2F2F0',
+      toggle: () => {
+        const next = list.map((x, j) => (j === i ? { ...x, done: !x.done } : x));
+        this.setState({ todos: { ...todos, [sel]: next } });
+      }
+    }));
+    const selEvents = (ev[sel] || []).map(([k, t]) => ({ full: t, ...C[k] }));
+    return {
+      cells, selTodos, selEvents,
+      selTitle: '12월 ' + sel + '일 ' + dayNames[(sel + 1) % 7] + '요일',
+      selDone: list.filter((x) => x.done).length, selTotal: list.length,
+      draft: this.state.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      addTodo: () => {
+        const v = this.state.draft.trim();
+        if (!v) return;
+        this.setState({ draft: '', todos: { ...todos, [sel]: [...list, { label: v, done: false }] } });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
